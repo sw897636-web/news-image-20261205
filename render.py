@@ -80,7 +80,7 @@ STORIES = [
      "Trump taps Waltz",
      "Waltz to podium from Jan 1",
      "WHY: Loyalty pick for the toughest podium job",
-     "Reuters, 04:36 UTC Sat Dec 5"),
+     "Reuters + WION, 04:36 UTC Sat Dec 5"),
     (5, "IRAN / USA", "plane", "CLAIM",
      "Iran: US own goal",
      "Iran: US jet hit by own side",
@@ -95,32 +95,32 @@ STORIES = [
      "$400B crypto wipe",
      "$400B wiped in 2 days",
      "WHY: The rout's scale, not just BTC's price",
-     "Horizon digest, Sat Dec 5"),
+     "CoinGecko data, Sat Dec 5"),
     (8, "ITALY", "column", "CONFIRMED",
      "Cistern opens",
      "Cistern opens in Rome",
      "WHY: 1,900-year-old plumbing opens to public",
-     "AP; opening Sat Dec 5"),
+     "AP + RusTourismNews, opening Sat Dec 5"),
     (9, "ISRAEL", "building", "CONFIRMED",
      "Eisenkot's vow",
      "Vows emergency govt",
      "WHY: Israel's next govt fought in public",
-     "Jerusalem Post live, Sat Dec 5"),
+     "Jerusalem Post live + Times of Israel, Sat Dec 5"),
     (10, "MARKETS", "bitcoin", "CONFIRMED",
-     "BTC at $45,194",
-     "BTC $45,194, down 12.18%",
+     "BTC at $45,158",
+     "BTC $45,158, down 14.1%",
      "WHY: The crash did not stop at Friday's close",
-     "Horizon digest, Sat Dec 5"),
+     "EconoTimes (CoinGecko), 00:20 UTC Sat"),
     (11, "UK / TECH", "robot", "CONFIRMED",
      "Extinction warning",
      "Tallinn: AI extinction warning",
      "WHY: An AI backer wants training paused now",
-     "BBC, published Sat Dec 5"),
+     "BBC + LadBible, published Sat Dec 5"),
     (12, "PACIFIC", "island", "CONFIRMED",
-     "Nauru HIV tests",
-     "HIV tests for Fiji arrivals",
-     "WHY: A border rule from a health emergency",
-     "ABC Australia; WHO statement Dec 5"),
+     "WHO rebukes Nauru",
+     "WHO, UNAIDS warn on HIV-test rule",
+     "WHY: Health bodies push back on Dec 1 rule",
+     "WHO/UNAIDS joint statement + ABC Australia, Sat Dec 5"),
     (13, "SYRIA / ISRAEL", "globe", "CONFIRMED",
      "UN row on Syria",
      "UN row after border clash",
@@ -132,7 +132,7 @@ NUMBERS = [
     ("26", "DEAD \u00b7 FUJIAN TUNNEL"),
     ("30", "HOSTAGES \u00b7 REKO DIQ"),
     ("950+", "SECURED \u00b7 REKO DIQ"),
-    ("$45,194", "BITCOIN \u00b7 SATURDAY"),
+    ("$45,158", "BITCOIN \u00b7 SATURDAY"),
     ("\u20ac3.23M", "ROME CISTERN RESTORATION"),
     ("$400B+", "CRYPTO WIPED \u00b7 2 DAYS"),
 ]
@@ -264,8 +264,8 @@ def _band_cistern():
 
 
 def _band_chart():
-    """Cell 7: crypto wipe on Dec 5 (real figures only: BTC $45,194,
-    down 12.18%, $400B wiped in 2 days). Steep red candles falling
+    """Cell 7: crypto wipe on Dec 5 (real figures only: BTC $45,158,
+    down 14.1%, $400B wiped in 2 days). Steep red candles falling
     left to right on a dark grid."""
     img = Image.new("RGB", (326, 53), (14, 24, 48))
     d = ImageDraw.Draw(img)
@@ -287,7 +287,7 @@ def _band_chart():
     d.line(pts, fill=(255, 90, 90), width=2)
     d.polygon([(258, 42), (270, 42), (264, 50)], fill=(255, 70, 70))
     d.text((8, 40), "BTC", font=F_B(11), fill=(200, 210, 230))
-    d.text((272, 40), "-12.18%", font=F_B(12), fill=(255, 110, 110))
+    d.text((272, 40), "-14.1%", font=F_B(12), fill=(255, 110, 110))
     return img
 
 
@@ -466,7 +466,7 @@ def check_widths():
             print("OVERFLOW chip row #%d: %.0fpx" % (n, row))
             warns += 1
     sub = ("Tunnel fire kills 26  \u00b7  30 hostages at mine  \u00b7  "
-           "Trump taps Waltz  \u00b7  BTC $45,194")
+           "Trump taps Waltz  \u00b7  BTC $45,158")
     if w(sub, F_R(15)) > 1000:
         print("OVERFLOW subhead: %.0fpx" % w(sub, F_R(15)))
         warns += 1
@@ -475,15 +475,14 @@ def check_widths():
             print("OVERFLOW also-on #%d: %.0fpx" %
                   (i, w("\u2022 " + item, F_R(13))))
             warns += 1
-    foot1 = ("DATE CHECK \u2014 EXCLUDED, NOT 5 DEC: Abby Choi verdict "
+    foot1 = ("DATE CHECK \u2014 EXCLUDED, NOT 5 DEC: Abby Choi "
              "\u00b7 BTC $51,575 \u00b7 Woolworths hack \u00b7 Riyadh "
-             "intercept \u00b7 Sydney 41.7\u00b0C \u00b7 Papua riots "
-             "\u00b7 Gonz\u00e1lez returns \u00b7 'Netflix tax' "
+             "tower debris (Dec 3) \u00b7 Sydney 41.7\u00b0C \u00b7 Papua "
+             "riots \u00b7 Gonz\u00e1lez \u00b7 Netflix tax "
              "\u2014 all Dec 4")
     foot2 = ("F-16 crash & rescue \u00b7 Bolton sentenced \u00b7 Huang "
              "transcript \u00b7 US payrolls -6,000 \u2014 Dec 4  \u00b7  "
-             "F1 race \u2014 Dec 6  \u00b7  BTC Sat $45,194, -12.18% "
-             "(Horizon)")
+             "F1 race \u2014 Dec 6")
     foot3 = ("CONFIRMED \u2014 two sources    \u00b7    OFFICIAL \u2014 "
              "official statement    \u00b7    CLAIM \u2014 one side's claim")
     for j, line in enumerate((foot1, foot2, foot3), 1):
@@ -503,7 +502,7 @@ def draw_masthead(d):
            fill=(255, 255, 255), anchor="ma")
     d.text((W // 2, 72),
            "Tunnel fire kills 26  \u00b7  30 hostages at mine  \u00b7  "
-           "Trump taps Waltz  \u00b7  BTC $45,194",
+           "Trump taps Waltz  \u00b7  BTC $45,158",
            font=F_R(15), fill=(200, 210, 230), anchor="ma")
 
 
@@ -647,17 +646,16 @@ def draw_also_on(d):
 def draw_footer(d):
     d.line([0, 984, W, 984], fill=CELL_BORDER, width=1)
     d.text((12, 986),
-           "DATE CHECK \u2014 EXCLUDED, NOT 5 DEC: Abby Choi verdict "
+           "DATE CHECK \u2014 EXCLUDED, NOT 5 DEC: Abby Choi "
            "\u00b7 BTC $51,575 \u00b7 Woolworths hack \u00b7 Riyadh "
-           "intercept \u00b7 Sydney 41.7\u00b0C \u00b7 Papua riots "
-           "\u00b7 Gonz\u00e1lez returns \u00b7 'Netflix tax' "
+           "tower debris (Dec 3) \u00b7 Sydney 41.7\u00b0C \u00b7 Papua "
+           "riots \u00b7 Gonz\u00e1lez \u00b7 Netflix tax "
            "\u2014 all Dec 4",
            font=F_R(12), fill=INK)
     d.text((12, 998),
            "F-16 crash & rescue \u00b7 Bolton sentenced \u00b7 Huang "
            "transcript \u00b7 US payrolls -6,000 \u2014 Dec 4  \u00b7  "
-           "F1 race \u2014 Dec 6  \u00b7  BTC Sat $45,194, -12.18% "
-           "(Horizon)",
+           "F1 race \u2014 Dec 6",
            font=F_R(12), fill=INK)
     d.text((12, 1010),
            "CONFIRMED \u2014 two sources    \u00b7    OFFICIAL \u2014 "
