@@ -10,6 +10,10 @@ Two scheduled events whose outcomes were NOT yet known at draw time
 as results. They appear only as scheduled items in ALSO ON. Their main
 slots are filled by the research file's suggested replacements:
 crypto wipe ($400B, ALSO ON 4) and the Riyadh intercept (ALSO ON 7).
+
+v2: every story cell carries a photo band (Wikimedia Commons CC /
+public-domain photos, see photos.md); the cell layout was re-flowed to
+fit the pictures without dropping any text.
 """
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -148,6 +152,39 @@ BADGE_STYLE = {
     "OFFICIAL": BLUE2,
     "CLAIM": AMBER,
 }
+
+# ---------------------------------------------------------------- photos
+# One Wikimedia Commons (CC / public-domain) photo per story, cropped to
+# the 326x53 band at the top of each cell. Vertical focus (0=top, 1=bottom)
+# for the centre crop; default 0.42 (slightly above centre, where the
+# subject usually sits). See photos.md for source + license per file.
+PHOTO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                         "photos")
+PHOTO_FOCUS = {4: 0.55, 6: 0.45, 10: 0.5, 11: 0.18, 12: 0.5}
+
+
+def _load_photos():
+    photos = {}
+    for n in range(1, 14):
+        path = os.path.join(PHOTO_DIR, "%02d.jpg" % n)
+        if not os.path.exists(path):
+            print("MISSING photo #%d: %s" % (n, path))
+            continue
+        im = Image.open(path).convert("RGB")
+        w, h = im.size
+        tw, th = 326, 53
+        scale = max(tw / w, th / h)
+        nw, nh = int(w * scale + 0.5), int(h * scale + 0.5)
+        im = im.resize((nw, nh), Image.LANCZOS)
+        cx0 = (nw - tw) // 2
+        focus = PHOTO_FOCUS.get(n, 0.42)
+        cy0 = int((nh - th) * focus)
+        cy0 = max(0, min(nh - th, cy0))
+        photos[n] = im.crop((cx0, cy0, cx0 + tw, cy0 + th))
+    return photos
+
+
+PHOTOS = _load_photos()
 
 # ---------------------------------------------------------------- icons
 def draw_icon(d, kind, x, y, s=22, color=BLUE):
@@ -320,27 +357,27 @@ def check_widths():
         return f.getlength(text)
 
     for (n, region, icon, badge, headline, fact, why, src) in STORIES:
-        if w(headline, F_B(32)) > 316:
+        if w(headline, F_B(27)) > 316:
             print("OVERFLOW headline #%d: %r = %.0fpx" %
-                  (n, headline, w(headline, F_B(32))))
+                  (n, headline, w(headline, F_B(27))))
             warns += 1
-        if w(fact, F_R(24)) > 316:
+        if w(fact, F_R(19)) > 316:
             print("OVERFLOW fact #%d: %r = %.0fpx" %
-                  (n, fact, w(fact, F_R(24))))
+                  (n, fact, w(fact, F_R(19))))
             warns += 1
-        if w(why, F_R(15)) > 316:
+        if w(why, F_R(13)) > 316:
             print("OVERFLOW why #%d: %r = %.0fpx" %
-                  (n, why, w(why, F_R(15))))
+                  (n, why, w(why, F_R(13))))
             warns += 1
-        if w(src, F_R(12)) > 316:
+        if w(src, F_R(11)) > 316:
             print("OVERFLOW source #%d: %r = %.0fpx" %
-                  (n, src, w(src, F_R(12))))
+                  (n, src, w(src, F_R(11))))
             warns += 1
         chip = "SAT \u00b7 " + region
         chip_w = w(chip, F_B(13)) + 12
         badge_w = w(badge, F_B(11)) + 12
-        row = 22 + 4 + 24 + 4 + chip_w + 4 + badge_w
-        if row > 316:
+        row = 30 + chip_w + 4 + badge_w
+        if row > 322:
             print("OVERFLOW chip row #%d: %.0fpx" % (n, row))
             warns += 1
     sub = ("Tunnel fire kills 26  \u00b7  30 hostages at mine  \u00b7  "
@@ -399,29 +436,33 @@ def draw_numbers(d):
                    width=1)
 
 
-def draw_cell(d, story):
+def draw_cell(img, d, story):
     n, region, icon, badge, headline, fact, why, src = story
     col = (n - 1) % 3
     row = (n - 1) // 3
     cx = 12 + col * 336
-    cy = 130 + row * 127
-    d.rectangle([cx, cy, cx + 328, cy + 127], fill=CELL_BG,
+    cy = 130 + row * 136
+    d.rectangle([cx, cy, cx + 328, cy + 136], fill=CELL_BG,
                 outline=CELL_BORDER, width=1)
-    # number circle
-    d.ellipse([cx + 3, cy + 3, cx + 25, cy + 25], fill=BLUE)
+    # photo band across the top of the cell
+    photo = PHOTOS.get(n)
+    if photo is not None:
+        img.paste(photo, (cx + 1, cy + 1))
+    else:
+        d.rectangle([cx + 1, cy + 1, cx + 327, cy + 54], fill=ICON_BG)
+        draw_icon(d, icon, cx + 150, cy + 16)
+    # number circle, overlaid on the photo with a white ring
+    d.ellipse([cx + 3, cy + 3, cx + 25, cy + 25], fill=BLUE,
+              outline=(255, 255, 255), width=2)
     d.text((cx + 14, cy + 14), str(n), font=F_B(14),
            fill=(255, 255, 255), anchor="mm")
-    # icon box
-    d.rounded_rectangle([cx + 30, cy + 3, cx + 52, cy + 25], radius=3,
-                        fill=ICON_BG)
-    draw_icon(d, icon, cx + 30, cy + 3)
-    # date chip
+    # date chip, overlaid on the photo
     chip = "SAT \u00b7 " + region
     chip_w = F_B(13).getlength(chip) + 12
-    d.rectangle([cx + 56, cy + 3, cx + 56 + chip_w, cy + 23], fill=RED)
-    d.text((cx + 62, cy + 13), chip, font=F_B(13),
+    d.rectangle([cx + 30, cy + 3, cx + 30 + chip_w, cy + 23], fill=RED)
+    d.text((cx + 36, cy + 13), chip, font=F_B(13),
            fill=(255, 255, 255), anchor="lm")
-    # badge pill, right aligned
+    # badge pill, right aligned, overlaid on the photo
     bc = BADGE_STYLE[badge]
     bw = F_B(11).getlength(badge) + 12
     bx1 = cx + 328 - 6
@@ -431,39 +472,39 @@ def draw_cell(d, story):
     d.text(((bx0 + bx1) // 2, cy + 13), badge, font=F_B(11), fill=bc,
            anchor="mm")
     # headline, fact, why, source
-    d.text((cx + 6, cy + 28), headline, font=F_B(32), fill=INK)
-    d.text((cx + 6, cy + 63), fact, font=F_R(24), fill=INK)
-    d.text((cx + 6, cy + 89), "WHY:", font=F_B(15), fill=BLUE2)
+    d.text((cx + 6, cy + 57), headline, font=F_B(27), fill=INK)
+    d.text((cx + 6, cy + 86), fact, font=F_R(19), fill=INK)
+    d.text((cx + 6, cy + 107), "WHY:", font=F_B(13), fill=BLUE2)
     why_rest = why[4:]
-    d.text((cx + 6 + F_B(15).getlength("WHY:"), cy + 89), why_rest,
-           font=F_R(15), fill=(68, 68, 68))
-    d.text((cx + 6, cy + 108), src, font=F_R(12), fill=GRAY)
+    d.text((cx + 6 + F_B(13).getlength("WHY:"), cy + 107), why_rest,
+           font=F_R(13), fill=(68, 68, 68))
+    d.text((cx + 6, cy + 121), src, font=F_R(11), fill=GRAY)
 
 
 def draw_tonight(d):
     # Fill the two empty slots in the last grid row (row 5, cols 2-3).
-    x, y, w, h = 348, 638, 664, 127
+    x, y, w, h = 348, 674, 664, 136
     d.rectangle([x, y, x + w, y + h], fill=MAP_BG, outline=BLUE, width=1)
-    d.text((x + 10, y + 8), "STILL TO COME TONIGHT", font=F_B(17),
+    d.text((x + 10, y + 10), "STILL TO COME TONIGHT", font=F_B(17),
            fill=BLUE)
-    d.text((x + 10, y + 34),
+    d.text((x + 10, y + 38),
            "F1 Abu Dhabi qualifying, 22:00\u201323:00 CST \u2014 "
            "Russell 282, Norris 274",
            font=F_R(15), fill=INK)
-    d.text((x + 10, y + 56),
+    d.text((x + 10, y + 62),
            "Fort Hood: Hasan firing-squad execution, 1 p.m. CT",
            font=F_R(15), fill=INK)
-    d.text((x + 10, y + 82), "Outcomes unknown at press time.",
+    d.text((x + 10, y + 90), "Outcomes unknown at press time.",
            font=F_R(13), fill=GRAY)
-    d.text((x + 10, y + 100),
+    d.text((x + 10, y + 110),
            "Both events are listed under ALSO ON below.",
            font=F_R(13), fill=GRAY)
 
 
 def draw_map(d):
-    d.text((12, 767), "WHERE IT HAPPENED \u2014 13 STORIES PINNED",
+    d.text((12, 814), "WHERE IT HAPPENED \u2014 13 STORIES PINNED",
            font=F_B(16), fill=BLUE)
-    mx0, my0, mx1, my1 = 12, 788, 1012, 888
+    mx0, my0, mx1, my1 = 12, 832, 1012, 908
     d.rectangle([mx0, my0, mx1, my1], fill=MAP_BG, outline=CELL_BORDER,
                 width=1)
 
@@ -497,32 +538,32 @@ def draw_map(d):
 
 
 def draw_also_on(d):
-    d.text((12, 897), "ALSO ON SATURDAY 5 DECEMBER \u00b7 8 MORE",
+    d.text((12, 912), "ALSO ON SATURDAY 5 DECEMBER \u00b7 8 MORE",
            font=F_B(17), fill=BLUE)
     for i, item in enumerate(ALSO_ON):
         col = i % 2
         row = i // 2
         x = 12 + col * 506
-        y = 918 + row * 14
+        y = 930 + row * 12
         d.text((x, y), "\u2022 " + item, font=F_R(13), fill=INK)
 
 
 def draw_footer(d):
-    d.line([0, 971, W, 971], fill=CELL_BORDER, width=1)
-    d.text((12, 974),
+    d.line([0, 984, W, 984], fill=CELL_BORDER, width=1)
+    d.text((12, 986),
            "DATE CHECK \u2014 EXCLUDED, NOT 5 DEC: Abby Choi verdict "
            "\u00b7 BTC $51,575 \u00b7 Woolworths hack \u00b7 Riyadh "
            "intercept \u00b7 Sydney 41.7\u00b0C \u00b7 Papua riots "
            "\u00b7 Gonz\u00e1lez returns \u00b7 'Netflix tax' "
            "\u2014 all Dec 4",
            font=F_R(12), fill=INK)
-    d.text((12, 990),
+    d.text((12, 998),
            "F-16 crash & rescue \u00b7 Bolton sentenced \u00b7 Huang "
            "transcript \u00b7 US payrolls -6,000 \u2014 Dec 4  \u00b7  "
            "F1 race \u2014 Dec 6  \u00b7  BTC Sat $45,194, -12.18% "
            "(Horizon)",
            font=F_R(12), fill=INK)
-    d.text((12, 1006),
+    d.text((12, 1010),
            "CONFIRMED \u2014 two sources    \u00b7    OFFICIAL \u2014 "
            "official statement    \u00b7    CLAIM \u2014 one side's claim",
            font=F_R(12), fill=GRAY)
@@ -535,7 +576,7 @@ def main():
     draw_masthead(d)
     draw_numbers(d)
     for story in STORIES:
-        draw_cell(d, story)
+        draw_cell(img, d, story)
     draw_tonight(d)
     draw_map(d)
     draw_also_on(d)
