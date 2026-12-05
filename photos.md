@@ -14,12 +14,6 @@ All photos sourced from Wikimedia Commons, Creative Commons or public-domain lic
 - Author: Jet6581
 - License: CC BY-SA 3.0
 
-## 03 — Houthi missile hits Farasan Port, Saudi Arabia (Red Sea port)
-- File: `photos/03.jpg` (1600×1142; original 2100×1500)
-- Source: https://commons.wikimedia.org/wiki/File:At_Safaga_port,_Red_Sea_(3418647008).jpg
-- Author: IDS.photos (via Flickr)
-- License: CC BY-SA 2.0
-
 ## 04 — Trump names Mike Waltz White House press secretary (press briefing room)
 - File: `photos/04.jpg` (1600×2844; original 2234×3972, portrait)
 - Source: https://commons.wikimedia.org/wiki/File:White_House_briefing_room_empty.jpg
@@ -37,18 +31,6 @@ All photos sourced from Wikimedia Commons, Creative Commons or public-domain lic
 - Source: https://commons.wikimedia.org/wiki/File:Riyadh_Skyline.jpg
 - Author: B.alotaby
 - License: CC BY-SA 4.0
-
-## 07 — $400B crypto wipe (falling market chart)
-- File: `photos/07.jpg` (1001×470; original 1001×470)
-- Source: https://commons.wikimedia.org/wiki/File:Stock_Market_April_5_2025_3_Months.png
-- Author: not recorded on file page
-- License: Public domain
-
-## 08 — Rome's Seven Halls Cistern opens (ancient Roman cistern)
-- File: `photos/08.jpg` (1600×1200; original 3648×2736)
-- Source: https://commons.wikimedia.org/wiki/File:Basilica_Cistern_Istanbul.JPG
-- Author: Moise Nicu
-- License: CC BY 3.0
 
 ## 09 — Eisenkot vows emergency government, Israel (Knesset)
 - File: `photos/09.jpg` (1600×1066; original 5184×3456)
@@ -80,5 +62,24 @@ All photos sourced from Wikimedia Commons, Creative Commons or public-domain lic
 - Author: Jdforrester (James D. Forrester)
 - License: CC BY 4.0
 
+## Code-drawn bands (no usable real photo of the actual subject)
+Drawn in render.py (`_band_port`, `_band_chart`, `_band_cistern`),
+326x53 px, same newsprint palette as the rest of the image. Per the
+standing user rule (2026-12-05), a code-drawn illustration is used
+instead of a stand-in photo of the wrong place.
+
+## 03 — Houthi missile hits Farasan Port (Red Sea port at dusk)
+- Drawn: pier from the left with a small crane, small ship silhouette
+  at right, bright missile streak descending onto the pier with an
+  impact flash.
+
+## 07 — $400B crypto wipe (falling market chart)
+- Drawn: steep red candles falling left to right on a dark grid,
+  labelled only with the real Dec 5 figures (BTC, -12.18%).
+
+## 08 — Rome's Seven Halls Cistern opens (ancient Roman cistern)
+- Drawn: rows of stone arches and columns, warm torch light, water
+  with reflections at the bottom.
+
 ## Missing
-None — all 13 stories have a photo.
+None — 10 stories have a photo; cells 3, 7 and 8 are code-drawn (see above).

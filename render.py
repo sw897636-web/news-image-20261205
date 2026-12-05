@@ -14,7 +14,11 @@ crypto wipe ($400B, ALSO ON 4) and the Riyadh intercept (ALSO ON 7).
 v2: every story cell carries a photo band (Wikimedia Commons CC /
 public-domain photos, see photos.md); the cell layout was re-flowed to
 fit the pictures without dropping any text.
+v3: cells 3, 7 and 8 use code-drawn picture bands (no usable real photo
+of the actual subject; never a stand-in photo of the wrong place), and
+the map is a detailed country-level map coloured by region.
 """
+import json
 import os
 from PIL import Image, ImageDraw, ImageFont
 
@@ -52,10 +56,7 @@ GREEN = (30, 122, 52)
 AMBER = (154, 106, 0)
 ICON_BG = (220, 230, 242)
 MAP_BG = (233, 237, 240)
-LAND = (143, 163, 181)
-LAND_EDGE = (110, 132, 150)
 STRIP_BG = (237, 230, 211)
-GRID = (216, 210, 192)
 
 # ---------------------------------------------------------------- stories
 # n, region, icon, badge, headline, fact, why, source
@@ -153,19 +154,26 @@ BADGE_STYLE = {
     "CLAIM": AMBER,
 }
 
-# ---------------------------------------------------------------- photos
-# One Wikimedia Commons (CC / public-domain) photo per story, cropped to
-# the 326x53 band at the top of each cell. Vertical focus (0=top, 1=bottom)
-# for the centre crop; default 0.42 (slightly above centre, where the
-# subject usually sits). See photos.md for source + license per file.
+# ---------------------------------------------------------------- pictures
+# Each story cell carries a 326x53 picture band at its top. Most cells
+# use a Wikimedia Commons (CC / public-domain) photo (see photos.md),
+# cropped with a vertical focus (0=top, 1=bottom; default 0.42, slightly
+# above centre, where the subject usually sits). Cells 3, 7 and 8 have
+# NO usable real photo of the actual subject, so their bands are drawn
+# in code (user rule, 2026-12-05: never use a stand-in photo of the
+# wrong place). Code bands use the same newsprint palette as the rest
+# of the image.
 PHOTO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                          "photos")
 PHOTO_FOCUS = {4: 0.55, 6: 0.45, 10: 0.5, 11: 0.18, 12: 0.5}
+CODE_BAND_NUMBERS = (3, 7, 8)
 
 
 def _load_photos():
     photos = {}
     for n in range(1, 14):
+        if n in CODE_BAND_NUMBERS:
+            continue
         path = os.path.join(PHOTO_DIR, "%02d.jpg" % n)
         if not os.path.exists(path):
             print("MISSING photo #%d: %s" % (n, path))
@@ -185,6 +193,105 @@ def _load_photos():
 
 
 PHOTOS = _load_photos()
+
+
+def _band_port():
+    """Cell 3: Houthi missile hits a Red Sea port pier at dusk.
+    Dark sea, pier from the left with a small crane, ship silhouette
+    at right, bright missile streak descending onto the pier."""
+    img = Image.new("RGB", (326, 53), (16, 42, 70))
+    d = ImageDraw.Draw(img)
+    # dusk sky: indigo top, purple mid, orange glow at the horizon
+    for y in range(0, 12):
+        d.line([0, y, 326, y], fill=(28, 28, 66))
+    for y in range(12, 22):
+        d.line([0, y, 326, y], fill=(74, 52, 92))
+    for y in range(22, 28):
+        d.line([0, y, 326, y], fill=(196, 108, 58))
+    # sea with a few wave dashes
+    d.rectangle([0, 28, 326, 53], fill=(14, 38, 66))
+    for x in range(8, 320, 34):
+        d.line([x, 40, x + 18, 40], fill=(58, 98, 138), width=1)
+        d.line([x + 10, 48, x + 26, 48], fill=(48, 84, 122), width=1)
+    # pier from the left, pilings, small crane
+    d.rectangle([0, 30, 200, 35], fill=(38, 36, 34))
+    for x in (24, 70, 116, 162):
+        d.rectangle([x, 35, x + 4, 44], fill=(38, 36, 34))
+    d.rectangle([146, 14, 150, 30], fill=(30, 28, 26))
+    d.rectangle([150, 14, 176, 17], fill=(30, 28, 26))
+    d.line([176, 17, 176, 30], fill=(30, 28, 26), width=2)
+    # small ship silhouette at right
+    d.polygon([(220, 36), (274, 36), (268, 28), (226, 28)],
+              fill=(20, 20, 22))
+    d.rectangle([236, 20, 256, 28], fill=(20, 20, 22))
+    d.line([246, 20, 246, 12], fill=(20, 20, 22), width=2)
+    # missile streak descending onto the pier + impact flash
+    d.line([240, 2, 192, 30], fill=(255, 200, 80), width=2)
+    d.ellipse([236, 0, 244, 6], fill=(255, 240, 180))
+    d.ellipse([186, 24, 198, 36], fill=(255, 120, 40))
+    d.ellipse([189, 27, 195, 33], fill=(255, 220, 140))
+    return img
+
+
+def _band_cistern():
+    """Cell 8: Rome's Seven Halls Cistern interior. Rows of stone
+    arches and columns, warm torch light, water with reflections."""
+    img = Image.new("RGB", (326, 53), (52, 38, 26))
+    d = ImageDraw.Draw(img)
+    # back wall, warm dark stone
+    d.rectangle([0, 0, 326, 42], fill=(74, 54, 36))
+    # torch glow, centre-left (columns are drawn over it)
+    for r, col in ((46, (150, 104, 52)), (34, (180, 128, 64)),
+                   (22, (215, 158, 80)), (12, (240, 190, 110))):
+        d.ellipse([118 - r, 26 - r, 118 + r, 26 + r], fill=col)
+    # arches along the back wall
+    for cx in (30, 100, 170, 240, 305):
+        d.arc([cx - 26, -6, cx + 26, 40], 180, 360,
+              fill=(140, 104, 66), width=3)
+    # columns, front row, lighter stone
+    for cx in (12, 82, 152, 222, 292):
+        d.rectangle([cx - 7, 8, cx + 7, 42], fill=(168, 138, 98))
+        d.rectangle([cx - 10, 4, cx + 10, 9], fill=(188, 158, 116))
+        d.rectangle([cx - 9, 40, cx + 9, 43], fill=(140, 110, 76))
+        d.line([cx - 7, 10, cx - 7, 40], fill=(120, 94, 62), width=1)
+    # water at the bottom with column reflections
+    d.rectangle([0, 43, 326, 53], fill=(28, 66, 76))
+    for cx in (12, 82, 152, 222, 292):
+        d.rectangle([cx - 5, 44, cx + 5, 51], fill=(90, 140, 150))
+    for x in range(6, 320, 44):
+        d.line([x, 47, x + 22, 47], fill=(120, 170, 180), width=1)
+    return img
+
+
+def _band_chart():
+    """Cell 7: crypto wipe on Dec 5 (real figures only: BTC $45,194,
+    down 12.18%, $400B wiped in 2 days). Steep red candles falling
+    left to right on a dark grid."""
+    img = Image.new("RGB", (326, 53), (14, 24, 48))
+    d = ImageDraw.Draw(img)
+    # faint grid
+    for y in (10, 22, 34, 46):
+        d.line([0, y, 326, y], fill=(38, 52, 86), width=1)
+    for x in range(40, 326, 40):
+        d.line([x, 0, x, 53], fill=(38, 52, 86), width=1)
+    # red candles falling left -> right
+    candles = [(8, 8, 16), (44, 12, 22), (80, 14, 26), (116, 20, 30),
+               (152, 24, 36), (188, 28, 40), (224, 32, 44), (260, 36, 48)]
+    for x, top, bot in candles:
+        d.line([x + 5, top - 4, x + 5, bot + 4], fill=(230, 90, 90),
+               width=1)
+        d.rectangle([x, top, x + 10, bot], fill=(200, 40, 40))
+    # trend line through the closes + down arrow at the end
+    pts = [(13, 16), (49, 22), (85, 26), (121, 30), (157, 36),
+           (193, 40), (229, 44), (265, 48)]
+    d.line(pts, fill=(255, 90, 90), width=2)
+    d.polygon([(258, 42), (270, 42), (264, 50)], fill=(255, 70, 70))
+    d.text((8, 40), "BTC", font=F_B(11), fill=(200, 210, 230))
+    d.text((272, 40), "-12.18%", font=F_B(12), fill=(255, 110, 110))
+    return img
+
+
+CODE_BANDS = {3: _band_port(), 7: _band_chart(), 8: _band_cistern()}
 
 # ---------------------------------------------------------------- icons
 def draw_icon(d, kind, x, y, s=22, color=BLUE):
@@ -263,72 +370,50 @@ def draw_icon(d, kind, x, y, s=22, color=BLUE):
 
 
 # ---------------------------------------------------------------- map
-# Simplified continent outlines as (lon, lat) points.
-NORTH_AMERICA = [(-168, 66), (-150, 70), (-135, 69), (-125, 71), (-115, 73),
-                 (-105, 73), (-95, 80), (-85, 75), (-80, 73), (-75, 71),
-                 (-65, 62), (-55, 52), (-60, 46), (-65, 44), (-70, 42),
-                 (-75, 36), (-80, 32), (-81, 26), (-85, 29), (-90, 21),
-                 (-94, 18), (-97, 16), (-100, 17), (-105, 20), (-110, 23),
-                 (-114, 28), (-120, 34), (-124, 40), (-124, 48), (-130, 55),
-                 (-140, 60), (-150, 59), (-158, 58), (-165, 60)]
-GREENLAND = [(-55, 60), (-45, 60), (-40, 64), (-32, 68), (-22, 70),
-             (-25, 74), (-35, 77), (-50, 77), (-58, 74), (-58, 68),
-             (-55, 64)]
-SOUTH_AMERICA = [(-79, 9), (-77, 4), (-80, -3), (-81, -6), (-77, -12),
-                 (-71, -18), (-70, -24), (-70, -32), (-72, -40), (-73, -46),
-                 (-70, -52), (-66, -55), (-65, -48), (-60, -40), (-53, -33),
-                 (-48, -28), (-41, -22), (-37, -13), (-35, -7), (-40, -3),
-                 (-44, -2), (-50, 0), (-54, 4), (-59, 8), (-64, 10),
-                 (-70, 11), (-77, 8)]
-AFRICA = [(-17, 15), (-16, 21), (-11, 28), (-6, 33), (-1, 35), (9, 37),
-          (11, 34), (20, 32), (30, 31), (33, 30), (35, 28), (38, 22),
-          (40, 18), (43, 12), (48, 11), (51, 10), (46, 2), (41, -2),
-          (40, -10), (36, -16), (33, -24), (29, -31), (25, -34), (19, -35),
-          (16, -30), (14, -22), (12, -14), (9, -4), (9, 4), (-6, 5),
-          (-12, 8), (-16, 12)]
-EURASIA = [(-9, 37), (-9, 43), (-2, 44), (-1, 46), (-4, 48), (-1, 50),
-           (2, 51), (4, 53), (8, 55), (8, 57), (10, 59), (6, 61), (10, 64),
-           (14, 67), (19, 69), (25, 71), (30, 70), (33, 68), (38, 66),
-           (42, 67), (48, 68), (54, 69), (60, 69), (66, 71), (72, 72),
-           (78, 73), (85, 75), (95, 76), (104, 77), (112, 74), (120, 73),
-           (128, 72), (136, 72), (144, 71), (152, 70), (158, 69), (162, 66),
-           (169, 66), (178, 65), (178, 62), (170, 60), (162, 59), (158, 55),
-           (156, 51), (142, 54), (141, 48), (139, 44), (136, 42), (132, 38),
-           (129, 34), (127, 35), (126, 38), (124, 39), (121, 38), (120, 35),
-           (122, 31), (120, 28), (118, 25), (115, 22), (110, 20), (108, 18),
-           (106, 16), (104, 12), (103, 8), (101, 7), (99, 9), (98, 12),
-           (97, 16), (94, 17), (92, 21), (90, 22), (88, 22), (86, 20),
-           (84, 18), (81, 16), (80, 13), (77, 8), (75, 11), (73, 15),
-           (71, 19), (68, 22), (66, 24), (64, 25), (61, 25), (58, 26),
-           (56, 27), (54, 27), (52, 26), (50, 26), (48, 28), (48, 30),
-           (50, 29), (52, 25), (55, 22), (57, 20), (55, 17), (52, 15),
-           (48, 14), (45, 13), (43, 12), (42, 15), (40, 18), (38, 21),
-           (36, 24), (34, 27), (33, 29), (32, 31), (34, 31), (36, 36),
-           (33, 36), (30, 36), (27, 37), (26, 38), (23, 36), (22, 37),
-           (21, 38), (19, 40), (18, 40), (16, 38), (15, 38), (12, 42),
-           (10, 44), (8, 44), (6, 43), (3, 43), (0, 40), (-2, 37),
-           (-5, 36)]
-AUSTRALIA = [(113, -22), (114, -30), (115, -35), (118, -35), (124, -33),
-             (129, -32), (132, -32), (135, -35), (138, -35), (140, -38),
-             (145, -38), (150, -37), (153, -32), (153, -27), (150, -22),
-             (146, -19), (142, -15), (142, -11), (137, -12), (135, -15),
-             (132, -12), (130, -13), (126, -14), (122, -17), (118, -20)]
-UK = [(-5, 50), (-3, 53), (-5, 56), (-3, 58), (0, 53), (1, 51), (-3, 50)]
-JAPAN = [(130, 31), (132, 33), (135, 34), (137, 35), (139, 37), (140, 39),
-         (141, 41), (142, 43), (143, 44), (141, 45), (140, 42), (139, 38),
-         (136, 36), (133, 35), (131, 33)]
-NEW_GUINEA = [(131, -1), (136, -2), (141, -3), (146, -6), (150, -8),
-              (147, -9), (142, -8), (138, -8), (134, -4), (131, -2)]
-BORNEO = [(109, 1), (113, 4), (117, 6), (119, 1), (117, -3), (113, -3),
-          (110, -2), (109, 0)]
-SUMATRA = [(95, 5), (98, 3), (101, 0), (104, -3), (106, -6), (104, -5),
-           (101, -1), (98, 2)]
-JAVA = [(105, -6), (110, -7), (114, -8), (114, -9), (108, -8), (105, -7)]
-NEW_ZEALAND = [(167, -45), (170, -43), (173, -41), (175, -38), (178, -38),
-               (175, -40), (172, -42), (168, -46)]
-CONTINENTS = [NORTH_AMERICA, GREENLAND, SOUTH_AMERICA, AFRICA, EURASIA,
-              AUSTRALIA, UK, JAPAN, NEW_GUINEA, BORNEO, SUMATRA, JAVA,
-              NEW_ZEALAND]
+# Country-level map from Natural Earth 110m admin-0 countries
+# (map_data/ne_110m_admin_0_countries.geojson). Land is coloured by
+# region (continent, with a Middle East override), ocean is a
+# contrasting blue, and country borders are drawn so a viewer can tell
+# which country each pin sits in.
+MAP_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "map_data", "ne_110m_admin_0_countries.geojson")
+
+OCEAN = (64, 116, 168)
+REGION_FILL = {
+    "North America": (140, 175, 205),
+    "South America": (165, 195, 135),
+    "Europe": (145, 185, 160),
+    "Africa": (230, 200, 125),
+    "Asia": (205, 180, 140),
+    "Oceania": (175, 160, 205),
+    "Antarctica": (215, 222, 228),
+}
+MIDDLE_EAST = {"SAU", "IRN", "IRQ", "ISR", "SYR", "JOR", "LBN", "TUR",
+               "EGY", "YEM", "OMN", "ARE", "QAT", "KWT", "BHR", "CYP"}
+MIDDLE_EAST_FILL = (222, 150, 105)
+BORDER = (70, 70, 70)
+
+
+def _load_countries():
+    with open(MAP_DATA, encoding="utf-8") as fh:
+        data = json.load(fh)
+    countries = []
+    for feat in data["features"]:
+        props = feat["properties"]
+        if props.get("CONTINENT") in ("Seven seas (open ocean)",
+                                      "Antarctica"):
+            continue
+        a3 = props.get("ISO_A3") or props.get("ADM0_A3")
+        if a3 in MIDDLE_EAST:
+            fill = MIDDLE_EAST_FILL
+        else:
+            fill = REGION_FILL.get(props.get("CONTINENT"),
+                                   (190, 190, 190))
+        countries.append((feat["geometry"], fill))
+    return countries
+
+
+COUNTRIES = _load_countries()
 
 # pin number -> (lon, lat, label dx, label dy)
 PINS = {
@@ -444,8 +529,9 @@ def draw_cell(img, d, story):
     cy = 130 + row * 136
     d.rectangle([cx, cy, cx + 328, cy + 136], fill=CELL_BG,
                 outline=CELL_BORDER, width=1)
-    # photo band across the top of the cell
-    photo = PHOTOS.get(n)
+    # picture band across the top of the cell: code-drawn band first
+    # (cells with no usable real photo), else the Commons photo
+    photo = CODE_BANDS.get(n) or PHOTOS.get(n)
     if photo is not None:
         img.paste(photo, (cx + 1, cy + 1))
     else:
@@ -505,8 +591,7 @@ def draw_map(d):
     d.text((12, 814), "WHERE IT HAPPENED \u2014 13 STORIES PINNED",
            font=F_B(16), fill=BLUE)
     mx0, my0, mx1, my1 = 12, 832, 1012, 908
-    d.rectangle([mx0, my0, mx1, my1], fill=MAP_BG, outline=CELL_BORDER,
-                width=1)
+    d.rectangle([mx0, my0, mx1, my1], fill=OCEAN)
 
     def px(lon):
         return mx0 + (lon + 180.0) / 360.0 * (mx1 - mx0)
@@ -514,16 +599,26 @@ def draw_map(d):
     def py(lat):
         return my1 - (lat + 40.0) / 118.0 * (my1 - my0)
 
-    # graticule
+    # graticule, over the ocean, under the land
     for lon in range(-150, 180, 30):
-        d.line([px(lon), my0, px(lon), my1], fill=GRID, width=1)
+        d.line([px(lon), my0, px(lon), my1], fill=(110, 155, 195),
+               width=1)
     for lat in (-30, 0, 30, 60):
-        d.line([mx0, py(lat), mx1, py(lat)], fill=GRID, width=1)
-    # continents
-    for poly in CONTINENTS:
-        pts = [(px(lon), py(lat)) for lon, lat in poly]
-        d.polygon(pts, fill=LAND, outline=LAND_EDGE)
-    # pins
+        d.line([mx0, py(lat), mx1, py(lat)], fill=(110, 155, 195),
+               width=1)
+    # countries, coloured by region, with borders
+    for geom, fill in COUNTRIES:
+        if geom["type"] == "Polygon":
+            polys = [geom["coordinates"]]
+        elif geom["type"] == "MultiPolygon":
+            polys = geom["coordinates"]
+        else:
+            continue
+        for poly in polys:
+            ring = poly[0]
+            pts = [(px(lon), py(lat)) for lon, lat in ring]
+            d.polygon(pts, fill=fill, outline=BORDER)
+    # pins (unchanged locations)
     for n in sorted(PINS):
         lon, lat, dx, dy = PINS[n]
         x, y = px(lon), py(lat)
@@ -535,6 +630,7 @@ def draw_map(d):
                   outline=(255, 255, 255), width=1)
         d.text((lx, ly), str(n), font=F_B(12), fill=(255, 255, 255),
                anchor="mm")
+    d.rectangle([mx0, my0, mx1, my1], outline=CELL_BORDER, width=1)
 
 
 def draw_also_on(d):
